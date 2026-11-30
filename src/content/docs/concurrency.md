@@ -36,7 +36,25 @@ a read-write mode which can be either:
 do both read (e.g., queries with `MATCH WHERE RETURN` statements) as well as write operations
 (e.g., queries with `CREATE` or `COPY FROM` statements).
 - In contrast, a Connection object that was created using a `READ_ONLY` database can only execute
-queries that do read operations.
+queries that do read operations on the database itself.
+
+:::note[What `READ_ONLY` guarantees (and what it does not)]
+Opening a database in `READ_ONLY` mode guarantees that the database files themselves will not be modified.
+Any statement that would change the stored data or schema — such as `CREATE`, `MERGE`, `SET`, `DELETE`,
+`COPY FROM`, DDL statements, or `IMPORT DATABASE` — is rejected.
+
+However, `READ_ONLY` mode is not a filesystem sandbox. It does not prevent statements that read
+from the database but write to locations *outside* the database files. For example, a read-only
+connection can still:
+
+- `INSTALL`, `UPDATE`, and `LOAD` [extensions](/extensions) (which download extension binaries
+and load native code);
+- run [`EXPORT DATABASE`](/migrate) or [`COPY TO`](/export) to write query results or a full
+database dump to the filesystem.
+
+If you need to prevent filesystem writes (e.g., when exposing a database to untrusted users),
+enforce that at the OS or container level in addition to using `READ_ONLY` mode.
+:::
 
 Then, using `conn`, one can execute Cypher queries against the `example.lbdb` database.
 Here's a simple example application in Python that demonstrates these two steps for creating a `READ_WRITE`
