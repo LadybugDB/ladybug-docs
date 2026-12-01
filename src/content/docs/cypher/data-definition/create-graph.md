@@ -16,7 +16,7 @@ before inserting data.
 
 ```cypher
 CREATE GRAPH my_graph;
-USE my_graph;
+USE GRAPH my_graph;
 CREATE NODE TABLE User(name STRING PRIMARY KEY);
 CREATE (u:User {name: 'Alice'});
 ```
@@ -28,7 +28,7 @@ This provides compatibility for users migrating from GQL or Neo4j.
 
 ```cypher
 CREATE GRAPH my_graph ANY;
-USE my_graph;
+USE GRAPH my_graph;
 CREATE (u:User {name: 'Alice'});
 ```
 
@@ -36,11 +36,19 @@ In open type graphs, you can still use `CREATE NODE TABLE` if you want to define
 
 ## Switch between subgraphs
 
-Use `USE` to switch between subgraphs:
+Use `USE GRAPH` to switch between subgraphs:
 
 ```cypher
-USE my_graph;
+USE GRAPH my_graph;
 ```
+
+To switch back to the default graph:
+
+```cypher
+USE GRAPH main;
+```
+
+`USE` without `GRAPH` switches to an [attached database](/cypher/attach), not a subgraph.
 
 To list all available subgraphs:
 
