@@ -59,7 +59,7 @@ Properties must be updated in the form of `n.prop = expression`. Update all prop
 
 ### USE
 
-`USE` graph is not supported. For Ladybug, each graph is a database. You can use different graph by opening different databases.
+`USE` as a clause at the start of a query is not supported. To switch to a subgraph, run `USE GRAPH <name>` as its own statement, and `USE GRAPH main` to return to the default graph (see [CREATE GRAPH](/cypher/data-definition/create-graph)). `USE <name>` without `GRAPH` switches to an [attached database](/cypher/attach).
 
 ### WHERE
 
