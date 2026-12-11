@@ -52,6 +52,55 @@ INSTALL <EXTENSION_NAME>;
 ```
 You only need to install an extension once.
 
+### Install an extension from a local path (offline)
+
+You can copy an official extension from a local file, local directory, or `file://` URI into Ladybug's
+managed extension directory. Use `FORCE INSTALL ... FROM` to overwrite an installed copy.
+
+```cypher
+INSTALL fts FROM '/path/to/libfts.lbug_extension';
+INSTALL duckdb FROM '/opt/ladybug/extension-repo';
+INSTALL json FROM 'file:///opt/local/lib/ladybug/extension';
+FORCE INSTALL fts FROM '/path/to/libfts.lbug_extension';
+```
+
+:::note[Version availability]
+`INSTALL ... FROM` for local paths requires a Ladybug build that includes
+[Ladybug PR #1788](https://github.com/LadybugDB/ladybug/pull/1788). The feature was merged after the
+v0.23.1 release and will be available in the next release after v0.23.1.
+:::
+
+When the source is a directory, Ladybug checks these layouts in order:
+
+1. `<dir>/v{version}/{platform}/{name}/lib{name}.lbug_extension` (and `common/`)
+2. `<dir>/{version}/{platform}/{name}/lib{name}.lbug_extension` (and `common/`)
+3. `<dir>/{name}/lib{name}.lbug_extension` (and `common/`)
+4. `<dir>/lib{name}.lbug_extension` or `<dir>/{name}.lbug_extension`
+
+Install multi-file extensions such as `duckdb` and `postgres` from a directory so their installer,
+loader, and `common/` shared-library dependencies are also copied.
+
+Installed extensions are stored at:
+
+```text
+{home_directory}/.lbdb/extension/{version}/{platform}/{name}/lib{name}.lbug_extension
+```
+
+Shared dependencies are stored alongside the extension directories at:
+
+```text
+{home_directory}/.lbdb/extension/{version}/{platform}/common/
+```
+
+To use a different managed root, set `home_directory` before installing or loading:
+
+```cypher
+CALL home_directory = '/opt/ladybug-home';
+```
+
+If `LOAD <name>` cannot find an installed extension, its error reports the expected path, extension
+version, and platform.
+
 ### Update an extension
 
 If you run the `INSTALL` command for an extension that is already installed,
@@ -78,12 +127,15 @@ For example, to load the `json` extension:
 ```cypher
 load json;
 ```
-If you want to load an extension you have compiled yourself, you can specify the path to the compiled library.
+To load an extension binary directly without installing it, specify an absolute or relative path.
 For example, to load a self-compiled `json` extension:
 
 ```cypher
 LOAD EXTENSION 'extension/custom_json/build/libjson.lbug_extension';
 ```
+
+Extensions loaded by explicit path are recorded as `USER` extensions. Unlike extensions installed in
+the managed directory, they are not modified or removed by `UNINSTALL`.
 
 ### List loaded extensions
 
